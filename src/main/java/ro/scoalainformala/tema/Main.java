@@ -1,17 +1,31 @@
 package ro.scoalainformala.tema;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-public class Main {
-    public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
-        }
+import ro.scoalainformala.tema.application.Application;
+import ro.scoalainformala.tema.application.FestivalApplication;
+import ro.scoalainformala.tema.attendee.AttendeeFactory;
+import ro.scoalainformala.tema.attendee.AttendeeFactoryDefault;
+import ro.scoalainformala.tema.gate.FestivalGate;
+import ro.scoalainformala.tema.gate.MemoryFestivalGate;
+import ro.scoalainformala.tema.stats.ConsoleStatisticPrinter;
+import ro.scoalainformala.tema.stats.StatisticPrinter;
+import ro.scoalainformala.tema.stats.StatisticTask;
+import ro.scoalainformala.tema.ticket.RandomTicketSource;
+import ro.scoalainformala.tema.ticket.TicketSource;
+
+public class Main {
+    public static void main(String[] args) throws InterruptedException {
+
+        FestivalGate gate = new MemoryFestivalGate();
+
+        TicketSource ticketSource = new RandomTicketSource();
+        StatisticPrinter printer = new ConsoleStatisticPrinter();
+
+        StatisticTask statisticTask = new StatisticTask(gate, printer, 5000);
+
+        AttendeeFactory attendeeFactory = new AttendeeFactoryDefault(ticketSource, gate);
+
+        Application app = new FestivalApplication(attendeeFactory, statisticTask, 100);
+        app.run();
     }
 }
